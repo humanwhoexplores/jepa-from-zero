@@ -43,25 +43,23 @@ scripts/smoke_test.sh           run the tests
 
 ## Workflow: VS Code + Colab, storage on Google Drive
 
-Training runs on a Colab GPU. Data, checkpoints and logs live in Google Drive under
-`MyDrive/jepa/`, so nothing is lost when Colab disconnects.
+Training runs on a Colab GPU. Data, checkpoints and logs live in the same account's Google Drive under
+`Manhattan GPU project/training JEPA from zero/`, so nothing is lost when Colab disconnects.
 
 **One-time setup**
 
 1. In VS Code, install the **Jupyter** extension and Google's **Colab** extension.
-2. Storage account: in that Google Drive, create a folder `jepa/` and share it as **Editor**
-   with the Google account you train on.
-3. Training account: in its Drive, open **Shared with me**, right-click `jepa` and choose
-   **Organize > Add shortcut > My Drive**. It now appears as `MyDrive/jepa`.
+2. That's it. Training and storage use the same Google account, and the notebook creates
+   `My Drive/Manhattan GPU project/training JEPA from zero/` the first time it runs.
 
 **Every session**
 
 1. `git pull`, open `notebooks/01_mini_ijepa_cifar10.ipynb`, click **Select Kernel > Colab**,
    sign in with the training account and pick a GPU runtime.
 2. Run the **Setup** cell. It mounts Drive and clones or pulls the latest code from GitHub.
-3. Run the other cells. Training resumes from `MyDrive/jepa/runs/<run_name>/checkpoints/last.pt`
+3. Run the other cells. Training resumes from `<drive folder>/runs/<run_name>/checkpoints/last.pt`
    if it exists.
-4. If it crashes, the traceback is in `MyDrive/jepa/runs/<run_name>/errors.log` and
+4. If it crashes, the traceback is in `<drive folder>/runs/<run_name>/errors.log` and
    `status.json` says `"crashed"`. Fix, push, rerun the Setup cell and the training cell.
 
 If Drive will not mount inside VS Code (the extension has not always supported it), open the same
@@ -71,7 +69,7 @@ notebook in the browser at [colab.research.google.com](https://colab.research.go
 What a run folder contains:
 
 ```
-MyDrive/jepa/runs/v0.1-cifar10-mini/
+training JEPA from zero/runs/v0.1-cifar10-mini/
   train.log  metrics.csv  status.json  errors.log  config.json
   checkpoints/last.pt  checkpoints/epoch_025.pt ...
   random_init.pt  final.pt  curves.png  probe_results.jsonl
