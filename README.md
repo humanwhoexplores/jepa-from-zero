@@ -43,16 +43,14 @@ scripts/smoke_test.sh           run the tests
 
 ## Workflow: VS Code + Colab, storage on Google Drive
 
-Training runs on a Colab GPU. Data, checkpoints and logs live in Google Drive under
+Training runs on a Colab GPU. Data, checkpoints and logs live in the same account's Google Drive under
 `Manhattan GPU project/training JEPA from zero/`, so nothing is lost when Colab disconnects.
 
 **One-time setup**
 
 1. In VS Code, install the **Jupyter** extension and Google's **Colab** extension.
-2. Storage account: the Drive folder `Manhattan GPU project/training JEPA from zero/` holds
-   everything. `Manhattan GPU project` is shared as **Editor** with the training account.
-3. Training account: in its Drive, open **Shared with me**, right-click `Manhattan GPU project`
-   and choose **Organize > Add shortcut > My Drive**.
+2. That's it. Training and storage use the same Google account, and the notebook creates
+   `My Drive/Manhattan GPU project/training JEPA from zero/` the first time it runs.
 
 **Every session**
 
