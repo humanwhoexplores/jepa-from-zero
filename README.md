@@ -88,9 +88,13 @@ The smoke tests also run on GitHub Actions for every push and pull request.
 
 ## Results
 
+CIFAR-10 test accuracy of a linear classifier on frozen, mean-pooled encoder features.
+
 | Run | Epochs | Linear probe (random init) | Linear probe (I-JEPA) |
 |---|---|---|---|
-| v0.1-cifar10-mini | 100 | to do | to do |
+| v0.1-cifar10-mini | 100 | 37.6% | **64.5%** |
+
+v0.1 setup: ViT encoder (2.7M params) and predictor (0.5M), 32x32 images with 4x4 patches, about 40 s per epoch on a Colab T4. Pretraining added 26.9 points over the random-init baseline.
 
 ## References
 
