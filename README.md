@@ -35,6 +35,7 @@ jepa/            the code (short, commented files, read them in this order)
   model.py       ViT encoder and predictor
   train.py       training loop: checkpoints every epoch, auto-resume, crash log
   probe.py       linear-probe evaluation
+  hub.py         publish to / load from the Hugging Face Hub
 notebooks/
   01_mini_ijepa_cifar10.ipynb   thin notebook that drives the package on Colab
 tests/test_smoke.py             CPU tests with fake data (shapes, resume, crash logging)
@@ -74,6 +75,30 @@ training JEPA from zero/runs/v0.1-cifar10-mini/
   checkpoints/last.pt  checkpoints/epoch_025.pt ...
   random_init.pt  final.pt  curves.png  probe_results.jsonl
 ```
+
+## Use the trained model
+
+The trained encoder is published on the Hugging Face Hub. Anyone can install the package and load it:
+
+```bash
+pip install "jepa[hub] @ git+https://github.com/humanwhoexplores/jepa-from-zero"
+```
+
+```python
+import torch
+from PIL import Image
+from jepa.hub import load_pretrained, preprocess
+
+encoder = load_pretrained("<hf-username>/mini-ijepa-cifar10")
+x = preprocess([Image.open("cat.jpg")])        # -> (1, 3, 32, 32)
+with torch.no_grad():
+    features = encoder(x).mean(1)              # -> (1, 192) image embedding
+```
+
+Use the features for a linear classifier, nearest-neighbour search, clustering, and so on.
+
+**To publish a new run:** run section 5 of the notebook. It uploads `model.safetensors`, `config.json`
+and a model card (with the probe results) to `huggingface.co/<your-username>/<repo-name>`.
 
 ## Run locally / from the command line
 

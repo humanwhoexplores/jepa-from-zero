@@ -89,3 +89,50 @@ def test_default_model_forward():
     ctx_enc, tgt_enc, pred = build_models(cfg, "cpu")
     loss, _ = jepa_loss(ctx_enc, tgt_enc, pred, imgs, ctx_idx, tgt_idx)
     assert torch.isfinite(loss)
+
+
+def test_export_and_load_pretrained(tmp_path):
+    """Export a trained run the way push_to_hub does, load it back, check the outputs match."""
+    pytest.importorskip("safetensors")
+    from PIL import Image
+    from jepa.hub import export, load_pretrained, preprocess
+
+    run_dir = str(tmp_path / "run")
+    cfg = get_config("smoke", epochs=1)
+    out = train(cfg, run_dir, str(tmp_path / "data"), device="cpu")
+    run_probes(cfg, run_dir, str(tmp_path / "data"), out["target_encoder"], "cpu")
+
+    hub_dir = export(run_dir, str(tmp_path / "hub"), "someone/mini-ijepa")
+    for name in ["model.safetensors", "config.json", "README.md"]:
+        assert os.path.exists(os.path.join(hub_dir, name)), name
+    assert "Linear probe" in open(os.path.join(hub_dir, "README.md")).read()
+
+    encoder = load_pretrained(hub_dir)
+    x = preprocess([Image.new("RGB", (40, 50), (i * 40, 100, 200)) for i in range(3)])
+    assert x.shape == (3, 3, 32, 32)
+    with torch.no_grad():
+        expected = out["target_encoder"].eval()(x)
+        assert torch.allclose(encoder(x), expected, atol=1e-6)
+
+
+def test_push_to_hub_calls(tmp_path, monkeypatch):
+    """push_to_hub without network: check it creates the repo and uploads the 3 files."""
+    pytest.importorskip("huggingface_hub")
+    import huggingface_hub
+    from jepa.hub import push_to_hub
+
+    run_dir = str(tmp_path / "run")
+    train(get_config("smoke", epochs=1), run_dir, str(tmp_path / "data"), device="cpu")
+    calls = {}
+
+    class FakeApi:
+        def __init__(self, token=None): calls["token"] = token
+        def create_repo(self, repo_id, private, exist_ok): calls["repo"] = (repo_id, private)
+        def upload_folder(self, folder_path, repo_id, commit_message):
+            calls["files"] = sorted(os.listdir(folder_path))
+    monkeypatch.setattr(huggingface_hub, "HfApi", FakeApi)
+
+    url = push_to_hub(run_dir, "someone/mini-ijepa", token="hf_fake")
+    assert url == "https://huggingface.co/someone/mini-ijepa"
+    assert calls["repo"] == ("someone/mini-ijepa", False)
+    assert calls["files"] == ["README.md", "config.json", "model.safetensors"]
